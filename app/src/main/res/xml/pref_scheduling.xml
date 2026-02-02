@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_enable_scheduling_start"
+        android:persistent="false"
+        android:summary="@string/pref_enable_scheduling_start_summary"
+        android:title="@string/pref_enable_scheduling_start_title"
+        app:singleLineTitle="false" />
+
+    <com.opentorrent.app.ui.settings.customprefs.TimePickerPreference
+        android:dependency="@string/pref_key_enable_scheduling_start"
+        android:key="@string/pref_key_scheduling_start_time"
+        android:negativeButtonText="@string/cancel"
+        android:persistent="false"
+        android:positiveButtonText="@string/ok"
+        app:singleLineTitle="false" />
+
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_enable_scheduling_shutdown"
+        android:persistent="false"
+        android:summary="@string/pref_enable_scheduling_shutdown_summary"
+        android:title="@string/pref_enable_scheduling_shutdown_title"
+        app:singleLineTitle="false" />
+
+    <com.opentorrent.app.ui.settings.customprefs.TimePickerPreference
+        android:dependency="@string/pref_key_enable_scheduling_shutdown"
+        android:key="@string/pref_key_scheduling_shutdown_time"
+        android:negativeButtonText="@string/cancel"
+        android:persistent="false"
+        android:positiveButtonText="@string/ok"
+        app:singleLineTitle="false" />
+
+    <CheckBoxPreference
+        android:key="@string/pref_key_scheduling_switch_wifi"
+        android:persistent="false"
+        android:summary="@string/pref_scheduling_switch_wifi_summary"
+        android:title="@string/pref_scheduling_switch_wifi_title"
+        app:singleLineTitle="false" />
+
+    <CheckBoxPreference
+        android:key="@string/pref_key_scheduling_run_only_once"
+        android:persistent="false"
+        android:title="@string/pref_scheduling_run_only_once_title"
+        app:singleLineTitle="false" />
+</PreferenceScreen>

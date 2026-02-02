@@ -1,0 +1,140 @@
+/*
+ * Copyright (C) 2016-2025 Yaroslav Pronin <proninyaroslav@mail.ru>
+ *
+ * This file is part of OpenTorrent.
+ *
+ * OpenTorrent is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * OpenTorrent is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with OpenTorrent.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+package com.opentorrent.app.ui.addtorrent;
+
+import android.text.format.Formatter;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.opentorrent.app.R;
+import com.opentorrent.app.core.model.filetree.BencodeFileTree;
+import com.opentorrent.app.databinding.ItemTorrentDownloadableFileBinding;
+
+/*
+ * The adapter for directory or file chooser dialog.
+ */
+
+public class DownloadableFilesAdapter extends ListAdapter<DownloadableFileItem, DownloadableFilesAdapter.ViewHolder> {
+
+    private final ClickListener clickListener;
+
+    public DownloadableFilesAdapter(ClickListener clickListener) {
+        super(diffCallback);
+
+        this.clickListener = clickListener;
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        var binding = ItemTorrentDownloadableFileBinding.inflate(inflater, parent, false);
+
+        return new ViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        holder.bind(getItem(position), clickListener);
+    }
+
+    public static final DiffUtil.ItemCallback<DownloadableFileItem> diffCallback = new DiffUtil.ItemCallback<>() {
+        @Override
+        public boolean areContentsTheSame(@NonNull DownloadableFileItem oldItem,
+                                          @NonNull DownloadableFileItem newItem) {
+            return oldItem.equals(newItem);
+        }
+
+        @Override
+        public boolean areItemsTheSame(@NonNull DownloadableFileItem oldItem,
+                                       @NonNull DownloadableFileItem newItem) {
+            return oldItem.equals(newItem);
+        }
+    };
+
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        private final ItemTorrentDownloadableFileBinding binding;
+
+        public ViewHolder(ItemTorrentDownloadableFileBinding binding) {
+            super(binding.getRoot());
+
+            this.binding = binding;
+        }
+
+        void bind(DownloadableFileItem item, ClickListener listener) {
+            var context = itemView.getContext();
+
+            itemView.setOnClickListener((v) -> {
+                if (item.isFile) {
+                    /* Check file if it clicked */
+                    binding.selected.performClick();
+                }
+                if (listener != null) {
+                    listener.onItemClicked(item);
+                }
+            });
+            binding.selected.setOnClickListener((View v) -> {
+                if (listener != null) {
+                    listener.onItemCheckedChanged(item, binding.selected.isChecked());
+                }
+            });
+
+            binding.name.setText(item.name);
+
+            boolean isParentDir = item.name.equals(BencodeFileTree.PARENT_DIR);
+
+            if (item.isFile) {
+                binding.icon.setImageResource(R.drawable.ic_file_24px);
+                binding.icon.setContentDescription(context.getString(R.string.file));
+
+            } else {
+                if (isParentDir) {
+                    binding.icon.setImageResource(R.drawable.ic_arrow_upward_alt_24px);
+                    binding.icon.setContentDescription(context.getString(R.string.parent_folder));
+                } else {
+                    binding.icon.setImageResource(R.drawable.ic_folder_24px);
+                    binding.icon.setContentDescription(context.getString(R.string.folder));
+                }
+            }
+
+            if (isParentDir) {
+                binding.selected.setVisibility(View.GONE);
+                binding.size.setVisibility(View.GONE);
+            } else {
+                binding.selected.setVisibility(View.VISIBLE);
+                binding.selected.setChecked(item.selected);
+                binding.size.setVisibility(View.VISIBLE);
+                binding.size.setText(Formatter.formatFileSize(context, item.size));
+            }
+        }
+    }
+
+    public interface ClickListener {
+        void onItemClicked(@NonNull DownloadableFileItem item);
+
+        void onItemCheckedChanged(@NonNull DownloadableFileItem item, boolean selected);
+    }
+}

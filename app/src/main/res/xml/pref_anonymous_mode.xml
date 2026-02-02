@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.opentorrent.app.ui.settings.customprefs.SwitchBarPreference
+        android:key="@string/pref_key_anonymous_mode"
+        android:persistent="false"
+        android:summary="@string/pref_use_anonymous_mode"
+        app:singleLineTitle="false" />
+
+    <com.opentorrent.app.ui.settings.customprefs.SummaryPreference android:summary="@string/pref_anonymous_mode_summary" />
+</PreferenceScreen>
